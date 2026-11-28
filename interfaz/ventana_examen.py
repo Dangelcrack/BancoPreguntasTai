@@ -2,13 +2,29 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
+from funciones.gestor_historial import calcular_resultado, guardar_intento
+
+
+# Obtener el texto completo de una respuesta a partir de su letra
+def texto_respuesta(pregunta, letra):
+
+    if letra is None:
+        return "Sin responder"
+
+    return f"{letra}) {pregunta['respuestas'].get(letra, '')}"
+
 
 class VentanaExamen:
 
-    def __init__(self, panel, preguntas):
+    # al_volver: función que se ejecuta al pulsar "Volver a simulacros"
+    # descripcion: nombre del simulacro para guardarlo en el historial
+    def __init__(self, panel, preguntas, al_volver=None,
+                 descripcion="Simulacro"):
 
         self.panel = panel
         self.preguntas = preguntas
+        self.al_volver = al_volver
+        self.descripcion = descripcion
 
         # Guardar las respuestas del usuario usando el índice de cada pregunta
         self.respuestas_usuario = {}
@@ -167,27 +183,20 @@ class VentanaExamen:
     # Calcular y mostrar los resultados
     def mostrar_resultados(self):
 
-        # Calcular aciertos, errores y preguntas en blanco
-        aciertos = 0
-        errores = 0
-        blancas = 0
+        # Calcular aciertos, errores, preguntas en blanco y nota
+        resultado = calcular_resultado(
+            self.preguntas,
+            self.respuestas_usuario
+        )
 
-        for indice, pregunta in enumerate(self.preguntas):
+        # Guardar el intento en el historial
+        guardar_intento(self.descripcion, resultado)
 
-            respuesta_usuario = self.respuestas_usuario.get(indice)
-
-            if respuesta_usuario is None:
-                blancas += 1
-
-            elif respuesta_usuario == pregunta["correcta"]:
-                aciertos += 1
-
-            else:
-                errores += 1
-
-        total = len(self.preguntas)
-
-        porcentaje = (aciertos / total) * 100 if total > 0 else 0
+        total = resultado["total"]
+        aciertos = resultado["aciertos"]
+        errores = resultado["errores"]
+        blancas = resultado["blancas"]
+        porcentaje = resultado["porcentaje"]
 
         # Limpiar la pantalla
         for elemento in self.panel.winfo_children():
@@ -209,7 +218,11 @@ class VentanaExamen:
                 f"Aciertos: {aciertos}\n"
                 f"Errores: {errores}\n"
                 f"En blanco: {blancas}\n\n"
-                f"Porcentaje de aciertos: {porcentaje:.2f}%"
+                f"Porcentaje de aciertos: {porcentaje:.2f}%\n"
+                f"Puntuación con penalización "
+                f"(-{resultado['penalizacion']} por error): "
+                f"{resultado['puntuacion']:.2f} de {total}\n"
+                f"Nota sobre 10: {resultado['nota_sobre_10']:.2f}"
             ),
             font=("Arial", 13),
             justify="left"
@@ -285,23 +298,27 @@ class VentanaExamen:
             )
             texto_pregunta.pack(anchor="w", pady=5)
 
-            texto_usuario = (
-                respuesta_usuario
-                if respuesta_usuario is not None
-                else "Sin responder"
-            )
-
             tk.Label(
                 bloque,
-                text=f"Tu respuesta: {texto_usuario}",
-                font=("Arial", 10)
+                text=(
+                    "Tu respuesta: "
+                    + texto_respuesta(pregunta, respuesta_usuario)
+                ),
+                font=("Arial", 10),
+                wraplength=750,
+                justify="left"
             ).pack(anchor="w", pady=3)
 
             tk.Label(
                 bloque,
-                text=f"Respuesta correcta: {respuesta_correcta}",
+                text=(
+                    "Respuesta correcta: "
+                    + texto_respuesta(pregunta, respuesta_correcta)
+                ),
                 font=("Arial", 10, "bold"),
-                fg="#2e7d32"
+                fg="#2e7d32",
+                wraplength=750,
+                justify="left"
             ).pack(anchor="w", pady=3)
 
             # Mostrar la explicación si existe
@@ -328,11 +345,15 @@ class VentanaExamen:
     # Volver a la pantalla de simulacros
     def volver_a_simulacros(self):
 
-        # Limpiar la pantalla
+        # Si la ventana principal ha indicado a dónde volver, ir directamente
+        if self.al_volver is not None:
+            self.al_volver()
+            return
+
+        # Si no, limpiar la pantalla e indicar cómo iniciar otro simulacro
         for elemento in self.panel.winfo_children():
             elemento.destroy()
 
-        # Mostrar un mensaje indicando que se puede iniciar otro simulacro
         tk.Label(
             self.panel,
             text="Vuelve a seleccionar Simulacros en el menú.",

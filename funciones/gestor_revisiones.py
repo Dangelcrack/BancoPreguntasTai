@@ -1,32 +1,17 @@
+from funciones.almacenamiento import ruta_dato, leer_json, guardar_json
 
-import json
-import os
-
-RUTA_ARCHIVO = os.path.join("data", "revisiones_similares.json")
+RUTA_ARCHIVO = ruta_dato("revisiones_similares.json")
 
 
 def cargar_revisiones():
-    # Comprobar si existe el archivo
-    if not os.path.exists(RUTA_ARCHIVO):
-        os.makedirs("data", exist_ok=True)
 
-        with open(RUTA_ARCHIVO, "w", encoding="utf-8") as archivo:
-            json.dump([], archivo, indent=4)
-
-        return []
-
-    # Cargar las revisiones guardadas
-    with open(RUTA_ARCHIVO, "r", encoding="utf-8") as archivo:
-        return json.load(archivo)
+    # Cargar las revisiones guardadas (se crea el archivo si no existe)
+    return leer_json(RUTA_ARCHIVO, [])
 
 
 def guardar_revisiones(revisiones):
-    # Crear la carpeta si no existe
-    os.makedirs("data", exist_ok=True)
 
-    # Guardar las revisiones
-    with open(RUTA_ARCHIVO, "w", encoding="utf-8") as archivo:
-        json.dump(revisiones, archivo, indent=4, ensure_ascii=False)
+    guardar_json(RUTA_ARCHIVO, revisiones)
 
 
 def guardar_revision(id1, id2, estado):
@@ -51,3 +36,38 @@ def guardar_revision(id1, id2, estado):
     })
 
     guardar_revisiones(revisiones)
+
+
+# Eliminar todas las revisiones en las que aparezca una pregunta
+def eliminar_revisiones_de_pregunta(id_pregunta):
+
+    revisiones = cargar_revisiones()
+
+    restantes = [
+        revision for revision in revisiones
+        if id_pregunta not in (revision["id1"], revision["id2"])
+    ]
+
+    if len(restantes) != len(revisiones):
+        guardar_revisiones(restantes)
+
+    return len(revisiones) - len(restantes)
+
+
+# Eliminar las revisiones que apunten a preguntas que ya no existen
+def limpiar_revisiones_huerfanas(ids_validos):
+
+    ids_validos = set(ids_validos)
+
+    revisiones = cargar_revisiones()
+
+    restantes = [
+        revision for revision in revisiones
+        if revision["id1"] in ids_validos
+        and revision["id2"] in ids_validos
+    ]
+
+    if len(restantes) != len(revisiones):
+        guardar_revisiones(restantes)
+
+    return len(revisiones) - len(restantes)

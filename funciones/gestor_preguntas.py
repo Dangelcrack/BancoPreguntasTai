@@ -1,42 +1,38 @@
+from funciones.almacenamiento import ruta_dato, leer_json, guardar_json
+from funciones.gestor_revisiones import eliminar_revisiones_de_pregunta
 
-import json
-import os
-
-# Ruta del archivo donde guardaremos las preguntas
-RUTA_ARCHIVO = os.path.join("data", "preguntas.json")
+# Archivos donde guardamos las preguntas y el último identificador usado
+RUTA_ARCHIVO = ruta_dato("preguntas.json")
+RUTA_CONTADOR = ruta_dato("contador_ids.json")
 
 
 # Cargar todas las preguntas del archivo JSON
 def cargar_preguntas():
 
-    # Comprobar si existe el archivo
-    if not os.path.exists(RUTA_ARCHIVO):
-
-        # Crear la carpeta data si no existe
-        os.makedirs("data", exist_ok=True)
-
-        # Crear un archivo JSON vacío
-        with open(RUTA_ARCHIVO, "w", encoding="utf-8") as archivo:
-            json.dump([], archivo, indent=4, ensure_ascii=False)
-
-        return []
-
-    # Abrir el archivo y leer las preguntas
-    with open(RUTA_ARCHIVO, "r", encoding="utf-8") as archivo:
-        preguntas = json.load(archivo)
-
-    return preguntas
+    # Si el archivo no existe, se crea vacío
+    return leer_json(RUTA_ARCHIVO, [])
 
 
 # Guardar todas las preguntas en el archivo JSON
 def guardar_preguntas(preguntas):
 
-    # Crear la carpeta data si no existe
-    os.makedirs("data", exist_ok=True)
+    guardar_json(RUTA_ARCHIVO, preguntas)
 
-    # Guardar las preguntas
-    with open(RUTA_ARCHIVO, "w", encoding="utf-8") as archivo:
-        json.dump(preguntas, archivo, indent=4, ensure_ascii=False)
+
+# Generar un identificador que nunca se haya usado antes.
+# Se guarda el último ID entregado para que, aunque se borre la pregunta
+# con el ID más alto, ese número no se vuelva a reutilizar.
+def generar_id(preguntas):
+
+    contador = leer_json(RUTA_CONTADOR, {"ultimo_id": 0})
+
+    mayor_actual = max((p["id"] for p in preguntas), default=0)
+
+    nuevo_id = max(contador.get("ultimo_id", 0), mayor_actual) + 1
+
+    guardar_json(RUTA_CONTADOR, {"ultimo_id": nuevo_id})
+
+    return nuevo_id
 
 
 # Añadir una pregunta nueva
@@ -45,14 +41,8 @@ def anadir_pregunta(pregunta):
     # Recuperar las preguntas existentes
     preguntas = cargar_preguntas()
 
-    # Generar un identificador nuevo
-    if len(preguntas) == 0:
-        nuevo_id = 1
-    else:
-        nuevo_id = max(p["id"] for p in preguntas) + 1
-
-    # Asignar el identificador a la pregunta
-    pregunta["id"] = nuevo_id
+    # Asignar un identificador nuevo a la pregunta
+    pregunta["id"] = generar_id(preguntas)
 
     # Añadir la pregunta a la lista
     preguntas.append(pregunta)
@@ -67,14 +57,12 @@ def editar_pregunta(id_pregunta, nuevos_datos):
     preguntas = cargar_preguntas()
 
     # Buscar la pregunta por su identificador
-    for pregunta in preguntas:
+    for indice, pregunta in enumerate(preguntas):
 
         if pregunta["id"] == id_pregunta:
 
             # Actualizar sus datos sin cambiar el identificador
             nuevos_datos["id"] = id_pregunta
-
-            indice = preguntas.index(pregunta)
             preguntas[indice] = nuevos_datos
 
             guardar_preguntas(preguntas)
@@ -99,5 +87,8 @@ def eliminar_pregunta(id_pregunta):
         return False
 
     guardar_preguntas(nuevas_preguntas)
+
+    # Borrar también las revisiones de similitud que hacían referencia a ella
+    eliminar_revisiones_de_pregunta(id_pregunta)
 
     return True

@@ -1,7 +1,12 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from funciones.gestor_preguntas import cargar_preguntas, anadir_pregunta, editar_pregunta
+from funciones.gestor_preguntas import (
+    cargar_preguntas,
+    anadir_pregunta,
+    editar_pregunta
+)
+from funciones.configuracion import NUM_TEMAS
 
 
 class PantallaFormularioMixin:
@@ -64,7 +69,7 @@ class PantallaFormularioMixin:
 
         self.entrada_tema = ttk.Combobox(
             formulario,
-            values=[str(numero) for numero in range(1, 35)],
+            values=[str(numero) for numero in range(1, NUM_TEMAS + 1)],
             state="readonly",
             width=10
         )

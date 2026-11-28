@@ -6,6 +6,7 @@ from interfaz.pantalla_similares import PantallaSimilaresMixin
 from interfaz.pantalla_formulario import PantallaFormularioMixin
 from interfaz.pantalla_preguntas import PantallaPreguntasMixin
 from interfaz.pantalla_estadisticas import PantallaEstadisticasMixin
+from interfaz.pantalla_temas import PantallaTemasMixin
 
 
 class VentanaPrincipal(
@@ -14,7 +15,8 @@ class VentanaPrincipal(
     PantallaSimilaresMixin,
     PantallaFormularioMixin,
     PantallaPreguntasMixin,
-    PantallaEstadisticasMixin
+    PantallaEstadisticasMixin,
+    PantallaTemasMixin
 ):
 
     def __init__(self, ventana):
@@ -110,6 +112,9 @@ class VentanaPrincipal(
 
         elif opcion == "Gestionar preguntas":
             self.mostrar_preguntas()
+
+        elif opcion == "Temas":
+            self.mostrar_temas()
 
         elif opcion == "Preguntas similares":
             self.mostrar_similares()

@@ -3,6 +3,7 @@ from tkinter import ttk, messagebox
 
 from funciones.gestor_simulacros import obtener_preguntas_simulacro
 from interfaz.ventana_examen import VentanaExamen
+from funciones.configuracion import NUM_TEMAS
 
 
 class PantallaSimulacrosMixin:
@@ -74,7 +75,7 @@ class PantallaSimulacrosMixin:
 
         self.tema_simulacro = ttk.Combobox(
             formulario,
-            values=[f"Tema {i}" for i in range(1, 35)],
+            values=[f"Tema {i}" for i in range(1, NUM_TEMAS + 1)],
             state="readonly",
             width=30
         )

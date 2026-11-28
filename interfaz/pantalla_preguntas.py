@@ -1,7 +1,9 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
+from funciones.comparador_preguntas import normalizar_texto
 from funciones.gestor_preguntas import cargar_preguntas, eliminar_pregunta
+from funciones.configuracion import NUM_TEMAS
 
 
 class PantallaPreguntasMixin:
@@ -47,7 +49,7 @@ class PantallaPreguntasMixin:
 
         self.filtro_tema = ttk.Combobox(
             zona_busqueda,
-            values=["Todos"] + [str(i) for i in range(1, 35)],
+            values=["Todos"] + [str(i) for i in range(1, NUM_TEMAS + 1)],
             state="readonly",
             width=8
         )
@@ -133,7 +135,8 @@ class PantallaPreguntasMixin:
 
         preguntas = cargar_preguntas()
 
-        texto = self.busqueda.get().lower().strip()
+        # Se compara sin tildes, mayúsculas ni signos de puntuación
+        texto = normalizar_texto(self.busqueda.get())
         tema = self.filtro_tema.get()
 
         preguntas_filtradas = []
@@ -141,7 +144,7 @@ class PantallaPreguntasMixin:
         for pregunta in preguntas:
 
             coincide_texto = (
-                texto in pregunta["pregunta"].lower()
+                texto in normalizar_texto(pregunta["pregunta"])
             )
 
             coincide_tema = (

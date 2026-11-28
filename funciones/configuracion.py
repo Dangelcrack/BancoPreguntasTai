@@ -5,3 +5,7 @@
 #   0.33 -> cada error resta un tercio de acierto
 #   0    -> los errores no penalizan
 PENALIZACION_ERROR = 0.25
+
+# Número de temas del temario.
+# Se usa en el formulario, los filtros, los simulacros y la pantalla de Temas.
+NUM_TEMAS = 34

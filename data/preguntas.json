@@ -1,0 +1,15 @@
+[
+    {
+        "tema": 1,
+        "pregunta": "La Constitución Española fue aprobada:",
+        "respuestas": {
+            "A": "Por mayoría absoluta del Congreso de los Diputados, sancionada por el Rey el 29 de diciembre de 1978 y publicada en el BOE el 30 de diciembre de 1978.",
+            "B": "En sesiones plenarias del Congreso y del Senado el 30 de octubre de 1978, ratificada por referéndum el 6 de diciembre de 1978, entrando en vigor el 27 de diciembre de 1978.",
+            "C": "Por mayoría simple del Congreso y del Senado, sancionada por el Rey el 26 de diciembre de 1978 y entró en vigor el 29 de diciembre de 1978.",
+            "D": "Por las Cortes Generales en sesiones plenarias el 31 de octubre de 1978, sancionada por el Rey el 27 de diciembre y entró en vigor el 29 de diciembre de 1978."
+        },
+        "correcta": "D",
+        "explicacion": "31 de octubre → La aprueban las Cortes.\n\n27 de diciembre → La firma (sanciona) el Rey.\n\n29 de diciembre → Sale en el BOE y empieza a valer (entra en vigor).",
+        "id": 1
+    }
+]
